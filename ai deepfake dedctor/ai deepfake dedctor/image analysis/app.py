@@ -11,6 +11,8 @@ except ImportError:
 from PIL import Image
 import io
 import base64
+import os
+from reassemble_model import ensure_model_weights, MODEL_FILENAME
 
 app = Flask(__name__)
 
@@ -432,13 +434,18 @@ HTML_CODE = """
 """
 
 # --- BACKEND LOGIC ---
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ensure_model_weights(BASE_DIR)
+
 print("--- Loading Model... ---")
 detector = None
 if pipeline is not None:
-    model_name = "haywoodsloan/ai-image-detector-deploy"
+    local_weights = os.path.join(BASE_DIR, MODEL_FILENAME)
+    model_name = BASE_DIR if os.path.isfile(local_weights) else "haywoodsloan/ai-image-detector-deploy"
     try:
         detector = pipeline("image-classification", model=model_name)
-        print("[SUCCESS] Model Loaded!")
+        src_desc = "local weights" if model_name == BASE_DIR else model_name
+        print(f"[SUCCESS] Model Loaded from {src_desc}!")
     except Exception as e:
         print(f"❌ Error: {e}")
         detector = None
@@ -452,7 +459,7 @@ def home():
         file = request.files['file']
         if file.filename == '': return render_template_string(HTML_CODE, result=False)
 
-        if file and detector:
+        if file:
             try:
                 # Read file data
                 file_data = file.read()

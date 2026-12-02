@@ -1,0 +1,27 @@
+# Virtual Environments & dependencies
+.venv/
+venv/
+env/
+.env/
+node_modules/
+
+# Large Model Files
+*.safetensors
+*.bin
+model.safetensors
+training_args.bin
+*.h5
+*.ckpt
+*.pt
+*.pth
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE/Editor & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
